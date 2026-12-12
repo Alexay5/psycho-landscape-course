@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindScape — Психология в ландшафтной архитектуре</title>
+<style>
+:root{
+  --bg:#0d1a12; --bg2:#132218; --panel:#1c2b20; --panel2:#22352a;
+  --sage:#7fa880; --sage2:#4a6b4f; --green:#2e5b3a; --btn-green:#3e6b46;
+  --accent:#e88b1a; --text:#f2f5f0; --muted:#b9c6ba; --line:#2c4232;
+  --ok:#4caf6d; --bad:#d9534f; --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"PT Sans",Verdana,Arial,sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none}
+input{font-family:inherit}
+.screen{display:none;min-height:100vh}
+.screen.on{display:block}
+/* фоновые листья */
+.leaves{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:linear-gradient(160deg,#0c1810 0%,#12231a 45%,#0a140e 100%)}
+.leaves svg{position:absolute;opacity:.10;fill:#7fa880}
+/* ===== регистрация ===== */
+#sc-reg{position:relative;z-index:1;display:none;align-items:center;justify-content:center;padding:24px}
+#sc-reg.on{display:flex}
+.reg-card{background:#fbfbf6;color:#1d2b20;max-width:420px;width:100%;border-radius:22px;
+  padding:38px 30px 34px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.reg-card .logo{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:18px}
+.reg-card h1{font-size:30px;line-height:1.2;text-align:center}
+.reg-card .sub{color:#5b6b5e;text-align:center;margin:10px 0 26px;font-size:15px}
+.reg-card label{display:block;font-size:13px;font-weight:700;color:#41503f;margin:0 0 6px 2px}
+.reg-card input{width:100%;padding:14px 16px;border:1px solid #d7dccf;border-radius:12px;
+  font-size:16px;background:#fff;color:#1d2b20;margin-bottom:14px}
+.reg-card input:focus{outline:2px solid var(--sage2)}
+.btn-big{width:100%;padding:16px;border-radius:14px;font-size:17px;font-weight:700}
+.btn-green{background:var(--green);color:#fff;transition:background .2s}
+.btn-green:hover{background:#3a7148}
+.reg-err{color:#c0392b;font-size:14px;min-height:20px;margin-bottom:6px;text-align:center}
+/* ===== шапка приложения ===== */
+.appbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;
+  padding:14px 18px;background:rgba(13,26,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.appbar .brand{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;letter-spacing:.3px}
+.appbar .who{margin-left:auto;color:var(--muted);font-size:13px}
+.leafmark{width:22px;height:22px}
+.content{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:22px 18px 96px}
+/* ===== главная ===== */
+.hero{position:relative;border-radius:24px;overflow:hidden;min-height:420px;display:flex;
+  flex-direction:column;justify-content:flex-end;padding:26px 22px;
+  background:linear-gradient(160deg,#15241a,#0d1a12)}
+.hero .foliage{position:absolute;inset:0;opacity:.9}
+.hero .greet{position:relative;color:#b7cf9f;font-weight:700;font-size:18px;margin-bottom:6px}
+.hero h2{position:relative;font-size:34px;line-height:1.15;max-width:340px;margin-bottom:20px}
+.hero .acts{position:relative;display:flex;gap:12px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:999px;
+  font-size:15px;font-weight:700;transition:transform .15s, background .2s}
+.pill:active{transform:scale(.97)}
+.pill-dark{background:var(--btn-green);color:#fff}
+.pill-dark:hover{background:#4b7d54}
+.pill-orange{background:var(--accent);color:#23160a}
+.pill-orange:hover{background:#f79a2b}
+.hero .tag{position:relative;color:var(--muted);font-size:13px;margin-top:14px}
+/* кнопка бота */
+.fab{position:fixed;right:18px;bottom:84px;z-index:6;width:58px;height:58px;border-radius:50%;
+  background:#f4f6f2;color:#1d2b20;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 26px rgba(0,0,0,.5);transition:transform .15s}
+.fab:hover{transform:scale(1.06)}
+.fab svg{width:28px;height:28px}
+/* нижняя навигация */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;background:#f6f7f2;
+  border-top:1px solid #dde2d5}
+.nav button{flex:1;background:none;padding:10px 4px 12px;display:flex;flex-direction:column;
+  align-items:center;gap:3px;font-size:12px;font-weight:700;color:#7c887a}
+.nav button svg{width:22px;height:22px}
+.nav button.on{color:#2e5b3a}
+/* ===== заголовки разделов ===== */
+.crumb{display:inline-flex;align-items:center;gap:6px;color:var(--sage);font-size:14px;
+  font-weight:700;background:none;padding:6px 10px 6px 0;margin-bottom:8px}
+.crumb:hover{text-decoration:underline}
+h2.title{font-size:24px;margin:2px 0 4px}
+.lead{color:var(--muted);font-size:14px;margin-bottom:18px}
+/* карточки модулей */
+.mod{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin-bottom:14px;display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;
+  transition:transform .15s, border-color .2s}
+.mod:hover{transform:translateY(-2px);border-color:var(--sage2)}
+.mod .ic{flex:0 0 44px;height:44px;border-radius:12px;background:var(--panel2);
+  display:flex;align-items:center;justify-content:center}
+.mod .ic svg{width:24px;height:24px;fill:var(--sage)}
+.mod h3{font-size:17px;margin-bottom:4px}
+.mod p{color:var(--muted);font-size:13px}
+.mod .res{margin-top:8px;font-size:12px;font-weight:700;color:var(--ok)}
+.mod .res.fail{color:var(--bad)}
+.mod .arrow{margin-left:auto;align-self:center;color:var(--sage);font-size:20px}
+/* кнопки в модуле */
+.mbtn{width:100%;display:flex;align-items:center;gap:12px;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px;
+  color:var(--text);font-size:15px;font-weight:700;text-align:left;transition:transform .15s,border-color .2s}
+.mbtn:hover{transform:translateY(-2px);border-color:var(--sage2)}
+.mbtn .mi{flex:0 0 40px;height:40px;border-radius:10px;background:var(--panel2);
+  display:flex;align-items:center;justify-content:center}
+.mbtn .mi svg{width:20px;height:20px;fill:var(--sage)}
+.mbtn .sub{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.mbtn .go{margin-left:auto;color:var(--sage)}
+/* лекция */
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.sec h3{font-size:15px;padding:15px 16px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.sec .num{flex:0 0 26px;height:26px;border-radius:8px;background:var(--panel2);color:var(--sage);
+  display:flex;align-items:center;justify-content:center;font-size:13px}
+.sec .tw{margin-left:auto;color:var(--sage);transition:transform .25s}
+.sec.open .tw{transform:rotate(90deg)}
+.sec .body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.sec .body-in{padding:0 16px 16px;color:var(--muted);font-size:15px;line-height:1.55}
+.sec .body-in p+p{margin-top:10px}
+.sec.open .body{max-height:900px}
+/* практика */
+.task{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.task h3{font-size:16px;margin-bottom:8px}
+.task p{color:var(--muted);font-size:14px;line-height:1.55}
+.task .show{margin-top:10px;background:var(--panel2);color:var(--sage);border-radius:10px;
+  padding:10px 14px;font-size:13px;font-weight:700}
+.task .analysis{display:none;margin-top:10px;background:#16251b;border-left:3px solid var(--sage);
+  border-radius:0 10px 10px 0;padding:12px 14px;color:var(--muted);font-size:14px;line-height:1.55}
+.task.open .analysis{display:block}
+/* тест */
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px}
+.qcard .qn{color:var(--sage);font-size:12px;font-weight:700;letter-spacing:1px;margin-bottom:8px}
+.qcard .qt{font-size:17px;font-weight:700;margin-bottom:14px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;background:var(--panel2);color:var(--text);
+  border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:14px;margin-bottom:9px;transition:border-color .2s,background .2s}
+.opt:hover:not(:disabled){border-color:var(--sage)}
+.opt.correct{background:#1d3a26;border-color:var(--ok);color:#c9f2d6}
+.opt.wrong{background:#3a1d1d;border-color:var(--bad);color:#f2c9c9}
+.opt:disabled{opacity:.85;cursor:default}
+.expl{display:none;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.5;color:var(--muted);background:#16251b;border-left:3px solid var(--sage)}
+.expl.on{display:block}
+.next{display:none;margin-top:12px;background:var(--btn-green);color:#fff;border-radius:12px;padding:13px 22px;font-weight:700;font-size:14px}
+.next.on{display:inline-block}
+.result-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px 20px;text-align:center}
+.result-card .big{font-size:44px;font-weight:700}
+.result-card .verdict{font-size:16px;font-weight:700;margin:8px 0 4px}
+.result-card .note{color:var(--muted);font-size:14px;margin-bottom:18px}
+.result-card .again{background:var(--panel2);color:var(--sage);border-radius:12px;padding:12px 20px;font-weight:700}
+/* профиль */
+.prof-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.prof-card .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.prof-card .row:last-child{border-bottom:none}
+.prof-card .row b{color:var(--text)}
+.prof-card .row span{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.stat .v{font-size:24px;font-weight:700;color:var(--sage)}
+.stat .l{font-size:12px;color:var(--muted);margin-top:4px}
+/* игра */
+.game-hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:14px;color:var(--muted)}
+.game-hud .score{font-weight:700;color:var(--accent);font-size:16px}
+.bar{height:6px;background:var(--panel2);border-radius:3px;margin-bottom:18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+/* бот */
+.botwrap{position:fixed;inset:0;z-index:9;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(5,10,7,.6);backdrop-filter:blur(3px)}
+.botwrap.on{display:flex}
+.botpanel{width:100%;max-width:560px;height:78vh;background:var(--bg2);border-radius:20px 20px 0 0;
+  display:flex;flex-direction:column;overflow:hidden;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.botpanel .bh{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.botpanel .bh b{font-size:15px}
+.botpanel .bh .st{font-size:12px;color:var(--ok)}
+.botpanel .close{margin-left:auto;background:none;color:var(--muted);font-size:20px;padding:4px 8px}
+.bmsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:80%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.45}
+.msg.bot{background:var(--panel2);color:var(--text);border-bottom-left-radius:5px;align-self:flex-start}
+.msg.user{background:var(--btn-green);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+.binput{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--panel)}
+.binput input{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  border-radius:12px;padding:12px 14px;font-size:14px}
+.binput button{background:var(--btn-green);color:#fff;border-radius:12px;padding:0 18px;font-weight:700}
+/* появление блоков */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+.reveal.vis{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.reveal{opacity:1;transform:none;transition:none}}
+@media (min-width:700px){.hero h2{font-size:40px}.content{padding-top:30px}}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="leaves" aria-hidden="true">
+<svg style="left:-40px;top:-30px;width:280px;height:280px" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.2 3.8 21.3l1.9.7.2-.4C7.8 20.8 14 20 17 8z"/><path d="M17 8c.5-2 1-4 3-6 .3 2-.4 4.5-1.5 6.5C17.3 10.7 15 12 15 12s2-.7 2-4z"/></svg>
+<svg style="right:-60px;top:180px;width:360px;height:360px;transform:rotate(30deg)" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.2 3.8 21.3l1.9.7.2-.4C7.8 20.8 14 20 17 8z"/><path d="M17 8c.5-2 1-4 3-6 .3 2-.4 4.5-1.5 6.5C17.3 10.7 15 12 15 12s2-.7 2-4z"/></svg>
+<svg style="left:40%;bottom:-80px;width:420px;height:420px;transform:rotate(-24deg)" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.2 3.8 21.3l1.9.7.2-.4C7.8 20.8 14 20 17 8z"/><path d="M17 8c.5-2 1-4 3-6 .3 2-.4 4.5-1.5 6.5C17.3 10.7 15 12 15 12s2-.7 2-4z"/></svg>
+</div>
+
+<!-- Регистрация -->
+<section id="sc-reg" class="screen on">
+  <form class="reg-card" id="regForm">
+    <div class="logo">
+      <svg class="leafmark" viewBox="0 0 24 24" fill="#2e5b3a"><path d="M17 8C8 10 5.9 16.2 3.8 21.3l1.9.7.2-.4C7.8 20.8 14 20 17 8z"/><path d="M17 8c.5-2 1-4 3-6 .3 2-.4 4.5-1.5 6.5C17.3 10.7 15 12 15 12s2-.7 2-4z"/></svg>
+      <h1>Психология в ландшафтной архитектуре</h1>
+    </div>
+    <p class="sub">Электронный учебный курс. ВКР (магистратура)</p>
+    <label for="fName">Имя и фамилия</label>
+    <input id="fName" autocomplete="name" placeholder="Имя и фамилия">
+    <label for="fGroup">Группа (необязательно)</label>
+    <input id="fGroup" placeholder="Группа (необязательно)">
+    <p class="reg-err" id="regErr"></p>
+    <button class="btn-big btn-green" type="submit">Зарегистрироваться и войти</button>
+  </form>
+</section>
+
+<!-- Шапка приложения -->
+<header class="appbar" id="appbar" style="display:none">
+  <span class="brand"><svg class="leafmark" viewBox="0 0 24 24" fill="#7fa880"><path d="M17 8C8 10 5.9 16.2 3.8 21.3l1.9.7.2-.4C7.8 20.8 14 20 17 8z"/><path d="M17 8c.5-2 1-4 3-6 .3 2-.4 4.5-1.5 6.5C17.3 10.7 15 12 15 12s2-.7 2-4z"/></svg>MindScape</span>
+  <span class="who" id="who"></span>
+</header>
+
+<main>
+<!-- Главная -->
+<section id="sc-home" class="screen">
+  <div class="content">
+    <div class="hero reveal">
+      <svg class="foliage" viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="420" fill="#101d15"/>
+        <g fill="#1d3324"><ellipse cx="60" cy="60" rx="70" ry="40" transform="rotate(-30 60 60)"/><ellipse cx="200" cy="30" rx="90" ry="45" transform="rotate(12 200 30)"/><ellipse cx="350" cy="80" rx="80" ry="46" transform="rotate(-18 350 80)"/><ellipse cx="30" cy="200" rx="80" ry="48" transform="rotate(24 30 200)"/><ellipse cx="380" cy="220" rx="90" ry="50" transform="rotate(-30 380 220)"/><ellipse cx="120" cy="330" rx="90" ry="50" transform="rotate(-12 120 330)"/><ellipse cx="300" cy="380" rx="100" ry="54" transform="rotate(16 300 380)"/></g>
+        <g fill="#274a33" opacity=".8"><ellipse cx="150" cy="120" rx="55" ry="28" transform="rotate(-40 150 120)"/><ellipse cx="300" cy="160" rx="60" ry="30" transform="rotate(20 300 160)"/><ellipse cx="80" cy="280" rx="58" ry="30" transform="rotate(30 80 280)"/><ellipse cx="240" cy="260" rx="52" ry="26" transform="rotate(-24 240 260)"/></g>
+        <g fill="#3c6a47" opacity=".55"><ellipse cx="220" cy="90" rx="34" ry="16" transform="rotate(-50 220 90)"/><ellipse cx="130" cy="220" rx="34" ry="16" transform="rotate(18 130 220)"/><ellipse cx="340" cy="320" rx="36" ry="17" transform="rotate(-14 340 320)"/><ellipse cx="60" cy="130" rx="30" ry="14" transform="rotate(44 60 130)"/></g>
+      </svg>
+      <div class="greet" id="greet"></div>
+      <h2>Психология в ландшафтной архитектуре</h2>
+      <div class="acts">
+        <button class="pill pill-dark" id="toModules">К модулям</button>
+        <button class="pill pill-orange" id="toGame"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>Игра</button>
+      </div>
+      <p class="tag">4 модуля · лекции · практика · тесты · итоговые испытания</p>
+    </div>
+  </div>
+</section>
+
+<!-- Курс -->
+<section id="sc-course" class="screen">
+  <div class="content">
+    <button class="crumb" data-nav="home">← Главная</button>
+    <h2 class="title">Курс</h2>
+    <p class="lead">Четыре модуля. В каждом — расширенная лекция, практические задания и тесты.</p>
+    <div id="modList"></div>
+  </div>
+</section>
+
+<!-- Экран модуля -->
+<section id="sc-mod" class="screen">
+  <div class="content">
+    <button class="crumb" data-nav="course">← Курс</button>
+    <h2 class="title" id="modTitle"></h2>
+    <p class="lead" id="modLead"></p>
+    <div id="modResult"></div>
+    <button class="mbtn" data-mact="lecture"><span class="mi"><svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm0 4h16v2H4zm0 4h10v2H4zm0 4h13v2H4z"/></svg></span><span>Расширенная лекция<span class="sub">5 разделов теории с примерами</span></span><span class="go">→</span></button>
+    <button class="mbtn" data-mact="practice"><span class="mi"><svg viewBox="0 0 24 24"><path d="M5 3h14v2H5zm0 4h14v2H5zm0 4h9v2H5zm10 4.5l3 3 5-5-1.4-1.4-3.6 3.6-1.6-1.6z"/></svg></span><span>Практическое задание<span class="sub">3 задания с разбором выполнения</span></span><span class="go">→</span></button>
+    <button class="mbtn" data-mact="test"><span class="mi"><svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span><span>Тест<span class="sub">5 вопросов с проверкой ответов</span></span><span class="go">→</span></button>
+    <button class="mbtn" data-mact="final"><span class="mi"><svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 .9-4.5 4.3 1.1 6.3L12 16.6 6.4 19.5l1.1-6.3L3 8.9 9 8z"/></svg></span><span>Итоговый тест<span class="sub">6 вопросов · зачёт с 60%</span></span><span class="go">→</span></button>
+  </div>
+</section>
+
+<!-- Лекция -->
+<section id="sc-lecture" class="screen">
+  <div class="content">
+    <button class="crumb" data-nav="mod">← В модуль</button>
+    <h2 class="title">Расширенная лекция</h2>
+    <p class="lead" id="lecLead"></p>
+    <div id="lecBody"></div>
+  </div>
+</section>
+
+<!-- Практика -->
+<section id="sc-practice" class="screen">
+  <div class="content">
+    <button class="crumb" data-nav="mod">← В модуль</button>
+    <h2 class="title">Практическое задание</h2>
+    <p class="lead">Выполните каждое задание, затем раскройте разбор.</p>
+    <div id="prBody"></div>
+  </div>
+</section>
+
+<!-- Тест / Итоговый тест -->
+<section id="sc-quiz" class="screen">
+  <div class="content">
+    <button class="crumb" data-nav="mod">← В модуль</button>
+    <h2 class="title" id="quizTitle"></h2>
+    <p class="lead" id="quizLead"></p>
+    <div id="quizBody"></div>
+  </div>
+</section>
+
+<!-- Игра -->
+<section id="sc-game" class="screen">
+  <div class="content">
+    <button class="crumb" data-nav="home">← Главная</button>
+    <h2 class="title">Игра</h2>
+    <p class="lead">Блиц из 10 вопросов по всем модулям курса.</p>
+    <div id="gameBody"></div>
+  </div>
+</section>
+
+<!-- Профиль -->
+<section id="sc-prof" class="screen">
+  <div class="content">
+    <h2 class="title">Профиль</h2>
+    <p class="lead">Ваши результаты по курсу.</p>
+    <div class="prof-card">
+      <div class="row"><b id="pName"></b><span>студент курса</span></div>
+      <div class="row"><b id="pGroup"></b><span>группа</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="stDone">0/4</div><div class="l">итоговых сдано</div></div>
+      <div class="stat"><div class="v" id="stAvg">—</div><div class="l">средний балл</div></div>
+      <div class="stat"><div class="v" id="stGame">0</div><div class="l">рекорд игры</div></div>
+    </div>
+    <div class="prof-card">
+      <div class="row"><b>Модуль 1 · Ландшафт</b><span id="rM1">не пройден</span></div>
+      <div class="row"><b>Модуль 2 · Экопсихология</b><span id="rM2">не пройден</span></div>
+      <div class="row"><b>Модуль 3 · Психология</b><span id="rM3">не пройден</span></div>
+      <div class="row"><b>Модуль 4 · Психофизиология</b><span id="rM4">не пройден</span></div>
+    </div>
+    <button class="btn-big btn-green" id="btnLogout" style="width:auto;padding:13px 26px">Выйти</button>
+  </div>
+</section>
+</main>
+
+<!-- ИИ-помощник -->
+<div class="fab" id="botFab" title="ИИ-помощник" style="display:none">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a2 2 0 012 2v1h3a3 3 0 013 3v7a3 3 0 01-3 3H7a3 3 0 01-3-3V8a3 3 0 013-3h3V4a2 2 0 012-2zm-3.5 9a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm7 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM8 18h8v2a1 1 0 01-1 1H9a1 1 0 01-1-1z"/></svg>
+</div>
+<div class="botwrap" id="botWrap">
+  <div class="botpanel">
+    <div class="bh"><svg width="20" height="20" viewBox="0 0 24 24" fill="#7fa880"><path d="M12 2a2 2 0 012 2v1h3a3 3 0 013 3v7a3 3 0 01-3 3H7a3 3 0 01-3-3V8a3 3 0 013-3h3V4a2 2 0 012-2zm-3.5 9a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm7 0a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/></svg><span><b>ИИ-помощник</b><br><span class="st">онлайн · отвечает по курсу</span></span><button class="close" id="botClose" aria-label="Закрыть">✕</button></div>
+    <div class="bmsgs" id="bmsgs"></div>
+    <div class="binput">
+      <input id="botInput" placeholder="Спросите про модуль, тест или термин">
+      <button id="botSend">Отправить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Нижняя навигация -->
+<nav class="nav" id="nav" style="display:none">
+  <button data-nav="home" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z"/></svg>Главная</button>
+  <button data-nav="course"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14a1 1 0 011 1v16a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1zm3 4v2h8V7z"/></svg>Курс</button>
+  <button data-nav="prof"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-7 2-7 4.5V21h14v-2.5C19 16 16 14 12 14z"/></svg>Профиль</button>
+</nav>
+
+<script>
+const DATA = [{"id": "m1", "title": "Основы ландшафтной архитектуры", "short": "Ландшафт", "desc": "Композиция, история парков и проектирование открытых пространств", "icon": "tree", "lecture": [{"t": "Предмет и задачи ландшафтной архитектуры", "p1": "Ландшафтная архитектура — это искусство и наука о формировании открытых пространств, окружающих человека: парков, скверов, набережных, садов и жилых дворов. Она стоит на пересечении архитектуры, биологии, экологии, инженерии и изобразительного искусства. Специалист проектирует не только «красивую картинку», но и живую систему: рельеф, воду, растительность, пути движения людей.", "p2": "Главная задача дисциплины — создание комфортной и полезной среды. Современные требования шире эстетики: объект должен работать на здоровье горожан, поддерживать биоразнообразие, регулировать микроклимат и ливневый сток. Именно поэтому ландшафтный архитектор сегодня выступает и экологом, и психологом среды."}, {"t": "История садово-паркового искусства", "p1": "Сады сопровождают человека тысячелетиями: от регулярных садов Древнего Египта с симметричными бассейнами до персидских «парадизов» — замкнутых садов с водными каналами. Японские сады превратили парк в философскую модель мира, где каждый камень и мох имеют смысл.", "p2": "В XVII веке во Франции сложился регулярный стиль — вершина его это Версаль Андрэ Ленотра: строгие оси, партеры, стриженые боскеты. XVIII век ответил английским пейзажным стилем с извилистыми лужайками и свободными группами деревьев. В XIX веке Фредерик Ло Олмстед создал Центральный парк Нью-Йорка и назвал парки «лёгкими города» — идея, которая управляет градостроительством до сих пор."}, {"t": "Композиция и её элементы", "p1": "Композиция — это взаимосвязь всех элементов пространства в целое. Её средства: форма, масштаб, пропорции, ритм, контраст и цвет. Ритм задаёт чередование деревьев и просветов, контраст работает на высоте, фактуре и окраске листвы, цвет тёплых и холодных оттенков меняет восприятие расстояния.", "p2": "Основной приём — организация движения и взгляда: оси, видовые точки, панорамы, «зелёные комнаты». У любого объекта есть композиционный центр — место, к которому стягивается внимание: фонтан, памятник, поляна с редким деревом. Хороший парк не покажет всё сразу — он раскрывается серией картин, сменяющихся при движении."}, {"t": "Типы озеленяемых территорий", "p1": "Озеленяемые территории делят на категории: общегородские парки и лесопарки, районные сады и скверы, бульвары и набережные, зелёные территории жилой застройки, специализированные объекты — ботанические сады, дендрарии, санаторные парки. У каждого типа своя плотность посетителей и свои функции.", "p2": "Для города важен показатель озеленённости — доля озеленяемых территорий в застройке, которую регламентируют градостроительные нормативы. Современный тренд — непрерывный «зелёный каркас»: сеть связанных зелёных пространств, по которой и люди, и животные перемещаются через город без барьеров."}, {"t": "Процесс проектирования", "p1": "Проект начинается с предпроектного анализа: изучают рельеф, почвы, гидрологию, инсоляцию, существующую растительность, транспортные потоки и поведение посетителей. Затем формулируют концепцию — главную идею, которая отвечает на вопрос, для чего этот объект и какие сценарии в нём должны происходить.", "p2": "Дальше следуют генеральный план, эскизирование, подбор ассортимента растений и рабочий проект с инженерными системами: освещением, поливом, дренажом. Профессиональный принцип — «дизайн с природой» Иэна Макхарга: проект опирается на природные процессы, а не переделывает их."}], "practice": [{"t": "Анализ территории", "task": "Выберите любой парк, сквер или дворовую территорию рядом с домом. Опишите: местоположение, окружение, ориентацию по сторонам света, освещённость, характер растительности, покрытие путей движения и кто посещает это место (жители, туристы, семьи, спортсмены). Оформите как короткий отчёт на 1 страницу.", "analysis": "Хороший анализ отвечает на четыре вопроса: где находится участок (контекст города), что на нём происходит (функции и посетители), как устроен (рельеф, растения, покрытия) и что работает плохо (барьеры, пустоты, конфликтные зоны). Обязательно сделайте фото или план-схему и завершите выводом: какое одно изменение дало бы наибольший эффект."}, {"t": "Наблюдение за посетителями", "task": "Проведите 20-минутное наблюдение в выбранном месте. Записывайте: откуда люди приходят и куда уходят, по каким маршрутам движутся, где останавливаются и сидят, чего избегают. Считайте продолжительность остановок в разных точках.", "analysis": "Ключевые показатели наблюдения: «траектории желаемого движения» — люди срезают пути там, где проект нарисовал неудобную геометрию; «точки притяжения» — лавки у солнца, а не по случайной сетке; «точки избегания» — тёмные, шумные или продуваемые зоны. Вывод наблюдения почти всегда один: люди выбирают комфорт и короткий путь, а не декоративность."}, {"t": "Мини-проект: эскиз зоны отдыха", "task": "На листе А4 или в графическом редакторе нарисуйте эскиз небольшой зоны отдыха (15×15 м): посадки, дорожки, место для сидения, тень. Подпишите, какие растения использованы и почему.", "analysis": "Сильный эскиз решает три задачи: тень и защита от ветра (деревья с плотной кроной), приватность без глухих стен (подлесок и кустарники вместо забора), разнообразие сенсорных впечатлений (ароматные виды, шуршащая листва, сезонный цвет). В подписи к эскизу объясните логику каждого решения — комиссия оценивает именно ход мысли, а не художественность."}], "test": [{"q": "Ландшафтная архитектура — это…", "o": ["Искусство и наука о формировании открытых пространств вокруг человека", "Отрасль строительства многоэтажных зданий", "Раздел сельского хозяйства о полевых культурах", "Метод interior-дизайна квартир"], "a": 0, "e": "Это дисциплина на стыке архитектуры, экологии и искусства, работающая с открытыми пространствами."}, {"q": "Версаль — образец какого стиля?", "o": ["Английского пейзажного", "Японского философского", "Французского регулярного", "Русского усадебного"], "a": 2, "e": "Версаль Андрэ Ленотра — вершина регулярного стиля: строгие оси, партеры, стриженые боскеты."}, {"q": "Композиционный центр парка — это…", "o": ["Самая высокая точка рельефа", "Место, к которому стягивается внимание посетителя", "Главный вход на территорию", "Хозяйственный узел"], "a": 1, "e": "Центром может быть фонтан, памятник, поляна с редким деревом — любая доминанта взгляда."}, {"q": "Какой тип озеленяемой территории рассчитан на кратковременный отдых по пути следования?", "o": ["Лесопарк", "Бульвар", "Ботанический сад", "Дендрарий"], "a": 1, "e": "Бульвар — линейный объект вдоль улиц, для кратковременного отдыха и пешеходных маршрутов."}, {"q": "С какого этапа начинается проектирование территории?", "o": ["С подбора растений", "С эскизирования", "С предпроектного анализа", "С генерального плана"], "a": 2, "e": "Сначала изучают рельеф, почвы, инсоляцию, потоки людей — только затем рождается концепция."}], "final": [{"q": "Английский пейзажный стиль парков отличается…", "o": ["Строгими осями и стрижеными боскетами", "Свободными лужайками и извилистыми линиями", "Обязательным наличием водоёма-зеркала", "Камнями и сухими пейзажами"], "a": 1, "e": "Пейзажный стиль подражает естественному ландшафту: извилистые дорожки, свободные группы деревьев."}, {"q": "К средствам ландшафтной композиции НЕ относится…", "o": ["Ритм", "Пропорции", "Контраст", "Кубатура помещений"], "a": 3, "e": "Кубатура — понятие архитектуры зданий; в ландшафте работают ритм, пропорции, контраст, цвет."}, {"q": "«Зелёный каркас» города — это…", "o": ["Сеть связанных озеленяемых территорий", "Центральный парк города", "Система искусственных поливочных сетей", "Массив деревьев вокруг кладбищ"], "a": 0, "e": "Каркас — непрерывная сеть зелёных пространств, по которой перемещаются люди и животные."}, {"q": "Кто назвал парки «лёгкими города» и создал Центральный парк Нью-Йорка?", "o": ["Андрэ Ленотр", "Фредерик Ло Олмстед", "Иэн Макхарг", "Фредерик Ло Уолтер"], "a": 1, "e": "Олмстед — автор Центрального парка и идеи парка как «лёгких города»."}, {"q": "Принцип «дизайн с природой» сформулировал…", "o": ["Иэн Макхарг", "Ле Корбюзье", "Андрэ Ленотр", "Виктор Олмстед"], "a": 0, "e": "Макхарг предложил опираться в проекте на природные процессы, а не переделывать их."}, {"q": "Наибольший психологический эффект для горожанина даёт…", "o": ["Единичный красивый сквер", "Вид на зелёное пространство из окна и доступность парка в шаговой доступности", "Клумба у входа в офис", "Каменистый рокарий"], "a": 1, "e": "Исследования показывают: регулярный контакт с зеленью важнее разового посещения отдалённого парка."}]}, {"id": "m2", "title": "Экопсихология", "short": "Экопсихология", "desc": "Как природная среда восстанавливает внимание, снижает стресс и формирует поведение", "icon": "leaf", "lecture": [{"t": "Предмет экопсихологии", "p1": "Экопсихология изучает взаимодействие человека и среды: как природные и городские пространства влияют на психику и как поведение людей меняет саму среду. Ключевая идея в том, что среда — не декорация, а участник психологических процессов.", "p2": "В отличие от классической психологии, которая смотрит «внутрь» человека, экопсихология рассматривает пару «человек — среда». Отсюда практический вывод: проектируя парк, мы проектируем эмоции, внимание и поведение его посетителей."}, {"t": "Теория восстановления внимания (Каплан)", "p1": "Стивен и Рэйчел Каплан показали: повседневная деятельность истощает направленное внимание, а его восстановление происходит в природной среде. Восстанавливающая среда, по Каплану, обладает четырьмя свойствами.", "p2": "Это «ототорванность» — уйти от обычных забот, «мягкое очарование» — интерес без усилий, «протяжённость» — связное пространство с обещанием нового, и «совместимость» — соответствие целям человека. Четыре свойства — классическая сетка оценки любой среды."}, {"t": "Модель снижения стресса (Улрих)", "p1": "Роджер Улрих в 1984 году опубликовал знаменитый эксперимент: у пациентов после операции, из окон которых был вид деревья, восстановление шло быстрее, а обезболивающих требовалось меньше, чем при виде кирпичной стены.", "p2": "Улрих объяснил это эволюционной подготовленностью человека: природные сценариис автоматически снижают физиологический стресс — частоту пульса, давление, уровень гормонов стресса. Отсюда прямая задача ландшафтной архитектуры: держать в поле зрения человека природные виды."}, {"t": "Биофилия и гипотеза саванны", "p1": "Биолог Эдвард Осборн Уилсон назвал биофилией врождённую тягу человека к живому: нам нравятся животные, растения и естественные ландшафты, потому что эволюционно они значили выживание.", "p2": "Гипотеза саванны развивает это: людям нравятся открытые пространства с редкими деревьями и водой — как африканская саванна, где сформировался наш вид. Поэтому парки с лужайками и раскидистыми деревьями «интуитивно» нравятся почти всем."}, {"t": "Диагностика восстанавливающих свойств среды", "p1": "Чтобы измерить, восстанавливает ли среда, используют опросник PRS — Perceived Restorativeness Scale. Он оценивает среду по четырём свойствам Каплана: отторванность, мягкое очарование, протяжённость и совместимость.", "p2": "Практика проста: человек оценивает утверждения о месте (например, «это место уводит меня от повседневных забот») по шкале. Сумма баллов показывает, насколько место восстанавливает. Для проекта вывод: все четыре свойства целенаправленно закладываются на этапе эскиза."}], "practice": [{"t": "Оценка парка по свойствам Каплана", "task": "Придите в любое зелёное пространство и оцените его по четырём свойствам восстанавливающей среды (отторванность, мягкое очарование, протяжённость, совместимость) по шкале от 1 до 5. Обоснуйте каждую оценку наблюдением.", "analysis": "Хорошая оценка всегда с примером: «очарование — 5: волнующий вид на воду»; «отторванность — 2: слышен шум магистрали». После оценок сформулируйте проектное решение: например, шум снижается экраном из кустарников, а протяжённость — соединением аллей в маршрут без тупиков."}, {"t": "Эксперимент со сменой среды", "task": "Выберите источник направленного внимания (работа, учёба, смартфон). Затем 20 минут побудьте в зелёном пространстве без телефона. Сравните самочувствие и сосредоточенность до и после, оценив по простой шкале от 1 до 10.", "analysis": "Ожидаемый результат — рост показателей сосредоточения и снижения усталости, согласующийся с теорией Каплана. Важно честно зафиксировать и «подводные камни»: если в парке было шумно или вы не отключили телефон, эффект слабеет — это и есть работа свойства «отторванность»."}, {"t": "Мини-проект «восстанавливающий уголок»", "task": "Спроектируйте на бумаге небольшую зону (10×10 м) во дворе, максимально восстанавливающую внимание: что в ней будет, где человек будет сидеть, что увидит. Подпишите, какие из четырёх свойств Каплана реализованы каждым элементом.", "analysis": "Классическое решение: сидение в тени, взгляд на поляну или воду, отсутствие прямого шума, визуальная «дорожка» вглубь пространства. В подписи свяжите каждый элемент с одним из четырёх свойств — так вы покажете, что понимаете теорию, а не только рисуете."}], "test": [{"q": "Кто автор теории восстановления внимания?", "o": ["Стивен и Рэйчел Каплан", "Роджер Улрих", "Эдвард Уилсон", "Александр Лурия"], "a": 0, "e": "Стивен и Рэйчел Каплан описали восстанавливающие свойства природной среды."}, {"q": "Сколько свойств восстанавливающей среды выделяет Каплан?", "o": ["Два", "Три", "Четыре", "Пять"], "a": 2, "e": "Отторванность, мягкое очарование, протяжённость, совместимость — четыре свойства."}, {"q": "Эксперимент Улриха 1984 года показал, что пациенты с видом на деревья…", "o": ["Восстанавливались быстрее и требовали меньше обезболивающих", "Дольше оставались в больнице", "Не замечали вида из окна", "Чаще просили перевести в другую палату"], "a": 0, "e": "Вид на деревья ускорял восстановление и снижал потребность в обезболивающих."}, {"q": "Биофилия — это…", "o": ["Страх открытых пространств", "Врождённая тяга человека к живому", "Метод ландшафтного проектирования", "Стиль садового дизайна"], "a": 1, "e": "Термин Эдварда Уилсона: врождённое эмоциональное притяжение к живой природе."}, {"q": "Опросник PRS измеряет…", "o": ["Физическую подготовку человека", "Восстанавливающие свойства среды", "Уровень стресса в крови", "Плодородие почвы"], "a": 1, "e": "PRS оценивает среду по свойствам Каплана: насколько место восстанавливает внимание."}], "final": [{"q": "«Мягкое очарование» по Каплану — это…", "o": ["Интерес без усилий", "Пространство без людей", "Отсутствие шума", "Цветы на клумбах"], "a": 0, "e": "Мягкое очарование — привлекательность, не требующая направленного внимания."}, {"q": "Гипотеза саванны объясняет предпочтение человеком…", "o": ["Высокогорья", "Открытых пространств с редкими деревьями и водой", "Плотной городской застройки", "Темных густых лесов"], "a": 1, "e": "Эволюционно человеку подходили открытые ландшафты с деревьями и водой — саванна."}, {"q": "Экопсихология рассматривает…", "o": ["Только человека", "Только среду", "Пару «человек — среда»", "Только животных в городе"], "a": 2, "e": "Её предмет — именно взаимодействие человека и среды, а не одна из сторон."}, {"q": "Свойство среды «протяжённость» означает…", "o": ["Связное пространство с обещанием нового и возможностью продолжить исследование", "Большую площадь парка", "Длину главной аллеи", "Высоту деревьев"], "a": 0, "e": "Протяжённость — цельность и связность среды, в которую хочется идти дальше."}, {"q": "Какое свойство среды отвечает за «уход от повседневных забот»?", "o": ["Совместимость", "Отторванность", "Мягкое очарование", "Протяжённость"], "a": 1, "e": "Отторванность (being away) — психологическое и физическое удаление от рутины."}, {"q": "Проектировщик, закладывающий восстанавливающую среду, должен прежде всего…", "o": ["Обеспечить четыре свойства Каплана на этапе эскиза", "Посадить максимум экзотических растений", "Максимально засадить всё газонной травой", "Сделать все дорожки прямыми"], "a": 0, "e": "Свойства Каплана — проектный инструмент, а не просто описание эффекта."}]}, {"id": "m3", "title": "Основы психологии", "short": "Психология", "desc": "Познавательные процессы, эмоции, личность и психология городской среды", "icon": "brain", "lecture": [{"t": "Предмет и методы психологии", "p1": "Психология изучает психику: восприятие, внимание, память, мышление, эмоции, мотивацию и поведение человека. Её главный принцип — опора на наблюдаемые факты, а не на догадки о «внутреннем мире».", "p2": "Основные методы: наблюдение (фиксация поведения без вмешательства), эксперимент (управляемое сравнение условий), опрос и тестирование. Для студента ландшафта важно наблюдение: оно требует дисциплины записи и честности к своим ожиданиям."}, {"t": "Познавательные процессы", "p1": "Познание — это переработка информации о мире. Восприятие собирает разрозненные сигналы в целостный образ, внимание отбирает важное, память сохраняет опыт, мышление строит выводы и решения.", "p2": "Для дизайна среды это означает: человеку не нужно «читать» пространство усилием — понятная навигация, читаемые маршруты и логичные визуальные ориентиры работают на его познавательные процессы. Запутанная среда создаёт постоянный фоновый стресс."}, {"t": "Эмоции и мотивация", "p1": "Эмоции — быстрые оценки значимости ситуации для потребностей человека: они окрашивают поведение и запускают действия. Мотивация — то, что направляет и поддерживает активность.", "p2": "Классическая модель мотивации — иерархия Абрахама Маслоу: физиологические нужды, безопасность, принадлежность, уважение, самоактуализация. Парк работает на несколько уровней сразу: безопасность (освещение, обзорность), принадлежность (места встреч), уважение и развитие (площадки для творчества)."}, {"t": "Личность", "p1": "Личность — устойчивая система отношений человека к миру и себе. Её характеристики: темперамент (врождённая динамика нервных процессов), характер (устойчивые способы поведения), направленность (мотивы и ценности).", "p2": "Практический вывод для проектировщика: среда должна предлагать разные сценарии — места для активных и для уединяющихся, для групп и для одиночек. Универсального «среднего пользователя» не существует."}, {"t": "Психология городской среды", "p1": "Город влияет на поведение через плотность, застройку, шум и озеленённость. Кевин Линч в «Образе города» выделил пять элементов читаемости: пути, границы, районы, узлы, ориентиры — по ним горожанин строит когнитивную карту города.", "p2": "Пространственное поведение человека описывает «почему мы ходим там, где ходим»: маршруты короткие и понятные, места выбираются с точки зрения укрытия и обзора, освещённость определяет безопасность вечером. Всё это — прямые инструменты ландшафтного дизайнера."}], "practice": [{"t": "Дневник внимания", "task": "В течение одного дня фиксируйте, на что и сколько времени направлено ваше внимание: работа, экран, разговоры, наблюдение за средой. Подведите итог: сколько времени заняло «направленное» внимание.", "analysis": "Дневник показывает то, что теория Каплана называет истощением направленного внимания: почти всё внимание в городе занято задачами и экранами. Вывод для проектирования: среда должна предлагать «мягкие» объекты наблюдения — воду, листву, движение облаков."}, {"t": "Карта эмоциональных мест", "task": "Нарисуйте схему своего района и отметьте места, которые вызывают у вас яркие эмоции: приятные и неприятные. Подпишите, что именно создаёт впечатление: вид, звук, запах, освещённость.", "analysis": "Обычно приятные места имеют зелень, воду и обзор, а неприятные — шум, темноту, замкнутость или грязь. Схема учит видеть: впечатление создают конкретные физические характеристики среды, а не «настроение вообще»."}, {"t": "Мини-исследование: что делает двор уютным", "task": "Опросите 5–7 знакомых: какие три характеристики двора делают его для них уютным. Сгруппируйте ответы и сформулируйте три проектных вывода.", "analysis": "В ответах почти всегда повторяются: зелень и деревья, тишина, места для сидения, ощущение безопасности. Это мини-опрос — пример метода психологии в работе проектировщика: гипотеза о потребностях проверяется на живых людях, а не на вкусе автора."}], "test": [{"q": "Основной принцип научной психологии — опора на…", "o": ["Интуицию исследователя", "Наблюдаемые факты", "Мнение большинства", "Классическую литературу"], "a": 1, "e": "Психология как наука требует наблюдаемых и повторяемых данных."}, {"q": "Какой познавательный процесс отбирает важную информацию?", "o": ["Память", "Внимание", "Воображение", "Речь"], "a": 1, "e": "Внимание — селекция информации, самая дефицитная психическая «валюта»."}, {"q": "Автор иерархии потребностей —…", "o": ["Зигмунд Фрейд", "Абрахам Маслоу", "Кевин Линч", "Иван Павлов"], "a": 1, "e": "Пирамиду потребностей — от физиологических до самоактуализации — предложил Маслоу."}, {"q": "Пять элементов читаемости города (пути, границы, районы, узлы, ориентиры) выделил…", "o": ["Кевин Линч", "Роджер Улрих", "Абрахам Маслоу", "Стивен Каплан"], "a": 0, "e": "Кевин Линч, книга «Образ города» (1960)."}, {"q": "Устойчивые способы поведения человека называют…", "o": ["Темпераментом", "Характером", "Направленностью", "Способностями"], "a": 1, "e": "Характер — устойчивые способы поведения; темперамент — врождённая динамика нервных процессов."}], "final": [{"q": "Метод психологии, при котором управляют условиями и сравнивают результат, — это…", "o": ["Наблюдение", "Эксперимент", "Опрос", "Анализ документов"], "a": 1, "e": "Только эксперимент позволяет проверить причинно-следственные связи."}, {"q": "Память в структуре познавательных процессов отвечает за…", "o": ["Отбор важной информации", "Сохранение опыта", "Построение выводов", "Сбор сигналов в образ"], "a": 1, "e": "Память — сохранение и воспроизведение опыта; отбор информации делает внимание."}, {"q": "Универсального «среднего пользователя» среды…", "o": ["Не существует", "Существует в каждом городе", "Описан в нормативах", "Можно построить статистически"], "a": 0, "e": "Пользователи различаются темпераментом и мотивами — среда должна предлагать разные сценарии."}, {"q": "Когнитивная карта города — это…", "o": ["Схема общественного транспорта", "Внутреннее представление города у горожанина", "План застройки квартала", "Карта зеленых насаждений"], "a": 1, "e": "Когнитивная карта — субъективная схема города, которую строят по элементам Линча."}, {"q": "Уровень потребностей «принадлежность» в парке реализуется через…", "o": ["Места встреч и совместных занятий", "Прокладку канализации", "Камеры видеонаблюдения", "Платную парковку"], "a": 0, "e": "Принадлежность — потребность в связях с людьми: нужны места встреч и общих активностей."}, {"q": "Пространственное поведение человека зависит прежде всего от…", "o": ["Короткого и понятного маршрута, укрытия и обзора, освещённости", "Цвета покрытия дорожек", "Материала лавочек", "Толщины ствола деревьев"], "a": 0, "e": "Исследования показывают: люди выбирают короткий понятный путь и места с укрытием и обзором."}]}, {"id": "m4", "title": "Психофизиология центральной нервной системы", "short": "Психофизиология", "desc": "Как мозг перерабатывает среду: нейроны, блоки мозга, стресс и методы измерения", "icon": "nerve", "lecture": [{"t": "Строение нервной системы", "p1": "Нервная система делится на центральную (головной и спинной мозг) и периферическую (нервы и ганглии). По функциям выделяют соматический отдел — управление движениями и чувствами — и вегетативный, управляющий внутренними органами.", "p2": "Для ландшафтной психологии важно: среда работает через периферию — кожу, глаза, уши, нос — и через вегетативный контур, который реагирует на среду быстрее, чем сознание. Хорошая среда «успокаивает на телесном уровне»."}, {"t": "Нейрон и нервный импульс", "p1": "Нейрон — основная клетка нервной системы: дендриты принимают сигналы, тело клетки их обрабатывает, аксон передаёт дальше. Связь между нейронами происходит через синапс — контакт, где работают нейромедиаторы.", "p2": "Среди медиаторов выделяют возбуждающие и тормозные: глутамат ускоряет передачу, гамма-аминомасляная кислота (ГАМК) тормозит, серотонин и дофамин участвуют в настроении и мотивации. Хронический стресс нарушает баланс этих систем — вот почему среда, снижающая стресс, важна для здоровья мозга."}, {"t": "Функциональные блоки мозга (Лурия)", "p1": "Александр Романович Лурия описал три функциональных блока мозга: блок регуляции тонуса и бодрствования (ствол и ретикулярная формация), блок приёма, переработки и хранения информации (задние отделы коры) и блок программирования и контроля (лобные доли).", "p2": "Восстанавливающая среда работает прежде всего на первый блок: мягкие природные раздражители не перегружают бодрствование, поэтому снижается нагрузка на остальные блоки. Грубая, шумная, перегруженная среда даёт обратный эффект."}, {"t": "Вегетативная нервная система", "p1": "Вегетативная система имеет два крыла: симпатическое — «бей или беги», мобилизующее организм, и парасимпатическое — «отдыхай и переваривай», восстанавливающее. Их баланс измеряется вариабельностью сердечного ритма (ВСР).", "p2": "Природа сдвигает баланс к парасимпатическому: после прогулки в парке ВСР обычно растёт, а пульс и давление снижаются. Это телесное основание того, что мы психологически называем «отдыхом в парке»."}, {"t": "Стресс, кортизол и методы измерения", "p1": "При стрессе активируется гипоталамо-гипофизарно-надпочечниковая ось (ГГН-ось): гипоталамус запускает цепочку гормонов, в результате надпочечники выделяют кортизол. Кратковременно это полезно, хронически — разрушительно для мозга и иммунитета.", "p2": "Основные неинвазивные методы психофизиологии: электроэнцефалография (ЭЭГ) — регистрация ритмов мозга, вариабельность сердечного ритма (ВСР) — баланс вегетатики, измерение кортизола в слюне. В проектной практике проще всего измерять пульс и самоотчёт — их достаточно для учебного эксперимента."}], "practice": [{"t": "Пульс до и после прогулки", "task": "Измерьте пульс в покое (2 минуты сидя). Затем прогуляйтесь 20 минут по зелёной территории и снова измерьте пульс. Повторите сравнение с прогулкой по шумной улице. Запишите оба результата.", "analysis": "Ожидаемая картина: после зелёной прогулки пульс ниже, чем после шумной, — так проявляется сдвиг к парасимпатическому контуру. Важно измерять пульс в одинаковых условиях: сидя, после 2 минут покоя, без кофе перед измерением."}, {"t": "Дневник стресса", "task": "В течение трёх дней отмечайте события стресса (по 10-балльной шкале), время нахождения на природе и самочувствие вечером. Сопоставьте дни: есть ли связь между «зелёным» временем и самочувствием.", "analysis": "Даже за три дня обычно видна связь: дни с прогулкой среди зелени дают ниже оценку стресса вечером. Это учебный аналог исследований Улриха — только в масштабе одного человека. Слабое место дизайна: влияние других факторов (сон, нагрузки) — это стоит отметить в выводе."}, {"t": "Эксперимент с дыханием", "task": "Сядьте на природе и выполните 5 минут медленного дыхания (вдох 4 секунды, выдох 6 секунд). Оцените пульс и субъективное спокойствие до и после. Повторите тот же протокол в помещении.", "analysis": "Медленный выдох активирует парасимпатический контур — пульс снижается, спокойствие растёт, на природе эффект обычно сильнее. Сопоставление двух условий превращает простое упражнение в эксперимент с контролем условия — базовый навык психофизиологии."}], "test": [{"q": "Центральная нервная система состоит из…", "o": ["Головного и спинного мозга", "Нервов и ганглиев", "Только коры больших полушарий", "Гипофиза и надпочечников"], "a": 0, "e": "ЦНС — головной и спинной мозг; периферическая система — нервы и ганглии."}, {"q": "Связь между двумя нейронами происходит через…", "o": ["Синапс", "Миелиновую оболочку", "Аксон", "Дендрит"], "a": 0, "e": "Синапс — контакт, через который нейромедиаторы передают сигнал."}, {"q": "Сколько функциональных блоков мозга описал Лурия?", "o": ["Два", "Три", "Четыре", "Пять"], "a": 1, "e": "Три: регуляции тонуса, приёма и переработки информации, программирования и контроля."}, {"q": "Какой отдел вегетативной системы отвечает за восстановление?", "o": ["Симпатический", "Парасимпатический", "Соматический", "Гормональный"], "a": 1, "e": "Парасимпатика — режим «отдыхай и переваривай»; симпатика — мобилизация."}, {"q": "Гормон стресса, выделяемый надпочечниками при активации ГГН-оси, — это…", "o": ["Серотонин", "Дофамин", "Кортизол", "ГАМК"], "a": 2, "e": "Кортизол — конечное звено гипоталамо-гипофизарно-надпочечниковой оси."}], "final": [{"q": "Вегетативная нервная система управляет…", "o": ["Внутренними органами", "Произвольными движениями", "Речью", "Зрением"], "a": 0, "e": "Вегетатика управляет внутренними органами; соматика — произвольными движениями."}, {"q": "Тормозящий нейромедиатор — это…", "o": ["Глутамат", "ГАМК", "Дофамин", "Ацетилхолин"], "a": 1, "e": "ГАМК — главный тормозной медиатор мозга; глутамат — возбуждающий."}, {"q": "Блок программирования и контроля поведения по Лурия — это…", "o": ["Задние отделы коры", "Ствол мозга", "Лобные доли", "Мозжечок"], "a": 2, "e": "Третий блок — лобные доли: планирование, контроль, произвольная регуляция."}, {"q": "Баланс симпатики и парасимпатики измеряют через…", "o": ["Электроэнцефалографию", "Вариабельность сердечного ритма", "Томографию", "Анализ крови на глутамат"], "a": 1, "e": "ВСР — вариабельность сердечного ритма — отражает баланс вегетатического контура."}, {"q": "Хронически повышенный кортизол…", "o": ["Улучшает память", "Разрушителен для мозга и иммунитета", "Не влияет на здоровье", "Ускоряет рост нейронов"], "a": 1, "e": "Хронический стресс с высоким кортизолом вредит гиппокампу и иммунной системе."}, {"q": "Для учебного психофизиологического эксперимента в поле достаточно измерять…", "o": ["Пульс и самоотчёт", "Кортизол в крови", "ЭЭГ в лаборатории", "МРТ мозга"], "a": 0, "e": "Пульс и субъективная оценка — доступные полевые показатели; остальное требует лаборатории."}]}];
+const state = {
+  user: null,
+  results: {},   // id модуля -> {pct, passed}
+  best: 0,       // рекорд игры
+  curMod: null
+};
+try {
+  const saved = JSON.parse(localStorage.getItem('mindscape_v2') || 'null');
+  if (saved && saved.user) { state.user = saved.user; state.results = saved.results || {}; state.best = saved.best || 0; }
+} catch(e) {}
+
+function save() { try { localStorage.setItem('mindscape_v2', JSON.stringify({user: state.user, results: state.results, best: state.best})); } catch(e) {} }
+
+const ICONS = {
+  tree: '<svg viewBox="0 0 24 24"><path d="M12 2L5 10h3v4H4v2h4v6h2v-6h4v6h2v-6h4v-2h-4v-4h3z"/></svg>',
+  leaf: '<svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.2 3.8 21.3l1.9.7.2-.4C7.8 20.8 14 20 17 8z"/><path d="M17 8c.5-2 1-4 3-6 .3 2-.4 4.5-1.5 6.5C17.3 10.7 15 12 15 12s2-.7 2-4z"/></svg>',
+  brain: '<svg viewBox="0 0 24 24"><path d="M12 3a4 4 0 00-4 4v.3A3.5 3.5 0 006 10.5c0 1.2.6 2.3 1.5 2.9A3.5 3.5 0 009 20h1V4zm2 0v16h1a3.5 3.5 0 001.5-6.6c.9-.6 1.5-1.7 1.5-2.9A3.5 3.5 0 0016 7.3V7a4 4 0 00-2-4z"/></svg>',
+  nerve: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-10 10c0 3 1.3 5.6 3.4 7.5l1.3-1.5A8 8 0 0112 4a8 8 0 015.3 14l1.3 1.5A10 10 0 0012 2zm0 5a5 5 0 00-5 5c0 1.7.9 3.2 2.2 4.1l1.2-1.6A3 3 0 1112 9a3 3 0 011.6.5l1.2-1.6A5 5 0 0012 7z"/></svg>'
+};
+
+/* ---------- навигация ---------- */
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  const el = document.getElementById('sc-' + id);
+  el.classList.add('on');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.nav === (id === 'game' ? 'home' : id)));
+  window.scrollTo(0, 0);
+  observeReveals();
+}
+document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => {
+  const t = b.dataset.nav;
+  if (t === 'course') renderCourse();
+  if (t === 'prof') renderProf();
+  show(t);
+}));
+
+/* ---------- регистрация ---------- */
+const regForm = document.getElementById('regForm');
+regForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const name = document.getElementById('fName').value.trim();
+  const err = document.getElementById('regErr');
+  if (name.length < 2) { err.textContent = 'Пожалуйста, укажите имя и фамилию'; return; }
+  err.textContent = '';
+  state.user = { name, group: document.getElementById('fGroup').value.trim() };
+  save();
+  enterApp();
+});
+function enterApp() {
+  document.getElementById('sc-reg').classList.remove('on');
+  document.getElementById('appbar').style.display = '';
+  document.getElementById('nav').style.display = '';
+  document.getElementById('botFab').style.display = '';
+  document.getElementById('who').textContent = state.user.name + (state.user.group ? ' · ' + state.user.group : '');
+  document.getElementById('greet').textContent = 'Привет, ' + state.user.name.split(' ')[0] + '!';
+  renderCourse();
+  show('home');
+}
+if (state.user) enterApp();
+
+/* ---------- курс ---------- */
+function renderCourse() {
+  const box = document.getElementById('modList');
+  box.innerHTML = '';
+  DATA.forEach((m, i) => {
+    const b = document.createElement('button');
+    b.className = 'mod reveal';
+    let res = '';
+    const r = state.results[m.id];
+    if (r) res = '<p class="res' + (r.passed ? '' : ' fail') + '">Итоговый тест: ' + r.pct + '% · ' + (r.passed ? 'зачёт' : 'не зачёт') + '</p>';
+    b.innerHTML = '<span class="ic">' + ICONS[m.icon] + '</span><span><h3>Модуль ' + (i+1) + '. ' + m.title + '</h3><p>' + m.desc + '</p>' + res + '</span><span class="arrow">→</span>';
+    b.addEventListener('click', () => openModule(m.id));
+    box.appendChild(b);
+  });
+  observeReveals();
+}
+
+/* ---------- модуль ---------- */
+function openModule(id) {
+  const m = DATA.find(x => x.id === id);
+  state.curMod = id;
+  document.getElementById('modTitle').textContent = m.title;
+  document.getElementById('modLead').textContent = m.desc;
+  const r = state.results[id];
+  document.getElementById('modResult').innerHTML = r
+    ? '<p style="color:' + (r.passed ? 'var(--ok)' : 'var(--bad)') + ';font-size:13px;font-weight:700;margin-bottom:14px">Итоговый тест: ' + r.pct + '% · ' + (r.passed ? 'зачёт' : 'не зачёт') + '</p>'
+    : '';
+  show('mod');
+}
+document.querySelectorAll('[data-mact]').forEach(b => b.addEventListener('click', () => {
+  const m = DATA.find(x => x.id === state.curMod);
+  if (b.dataset.mact === 'lecture') renderLecture(m);
+  if (b.dataset.mact === 'practice') renderPractice(m);
+  if (b.dataset.mact === 'test') startQuiz(m, 'test');
+  if (b.dataset.mact === 'final') startQuiz(m, 'final');
+}));
+
+/* ---------- лекция ---------- */
+function renderLecture(m) {
+  document.getElementById('lecLead').textContent = m.title + ' · 5 разделов';
+  const box = document.getElementById('lecBody');
+  box.innerHTML = '';
+  m.lecture.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'sec reveal';
+    d.innerHTML = '<h3><span class="num">' + (i+1) + '</span>' + s.t + '<span class="tw">›</span></h3><div class="body"><div class="body-in"><p>' + s.p1 + '</p><p>' + s.p2 + '</p></div></div>';
+    d.querySelector('h3').addEventListener('click', () => d.classList.toggle('open'));
+    box.appendChild(d);
+  });
+  show('lecture');
+  observeReveals();
+}
+
+/* ---------- практика ---------- */
+function renderPractice(m) {
+  const box = document.getElementById('prBody');
+  box.innerHTML = '';
+  m.practice.forEach((t, i) => {
+    const d = document.createElement('div');
+    d.className = 'task reveal';
+    d.innerHTML = '<h3>Задание ' + (i+1) + '. ' + t.t + '</h3><p>' + t.task + '</p><button class="show">Показать разбор</button><div class="analysis">' + t.analysis + '</div>';
+    d.querySelector('.show').addEventListener('click', e => {
+      d.classList.toggle('open');
+      e.target.textContent = d.classList.contains('open') ? 'Скрыть разбор' : 'Показать разбор';
+    });
+    box.appendChild(d);
+  });
+  show('practice');
+  observeReveals();
+}
+
+/* ---------- тесты ---------- */
+function startQuiz(m, kind) {
+  const qs = kind === 'test' ? m.test : m.final;
+  const isFinal = kind === 'final';
+  document.getElementById('quizTitle').textContent = isFinal ? 'Итоговый тест' : 'Тест';
+  document.getElementById('quizLead').textContent = isFinal
+    ? m.title + ' · 6 вопросов · зачёт с 60%'
+    : m.title + ' · 5 вопросов · проверка сразу после ответа';
+  const box = document.getElementById('quizBody');
+  box.innerHTML = '';
+  let i = 0, correct = 0;
+  function ask() {
+    box.innerHTML = '';
+    if (i >= qs.length) return finish();
+    const q = qs[i];
+    const card = document.createElement('div');
+    card.className = 'qcard';
+    card.innerHTML = '<p class="qn">ВОПРОС ' + (i+1) + ' ИЗ ' + qs.length + '</p><p class="qt">' + q.q + '</p>';
+    q.o.forEach((opt, oi) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = opt;
+      b.addEventListener('click', () => {
+        card.querySelectorAll('.opt').forEach(x => x.disabled = true);
+        if (oi === q.a) { b.classList.add('correct'); correct++; }
+        else { b.classList.add('wrong'); card.querySelectorAll('.opt')[q.a].classList.add('correct'); }
+        const ex = document.createElement('div');
+        ex.className = 'expl on';
+        ex.textContent = q.e;
+        card.appendChild(ex);
+        const nb = document.createElement('button');
+        nb.className = 'next on';
+        nb.textContent = i + 1 < qs.length ? 'Далее' : 'Показать результат';
+        nb.addEventListener('click', () => { i++; ask(); });
+        card.appendChild(nb);
+      });
+      card.appendChild(b);
+    });
+    box.appendChild(card);
+  }
+  function finish() {
+    const pct = Math.round(correct / qs.length * 100);
+    const passed = isFinal ? pct >= 60 : true;
+    if (isFinal) {
+      state.results[m.id] = {pct, passed};
+      save();
+      renderCourse();
+    }
+    const d = document.createElement('div');
+    d.className = 'result-card';
+    d.innerHTML = '<div class="big" style="color:' + (pct >= 60 ? 'var(--ok)' : 'var(--bad)') + '">' + pct + '%</div>' +
+      '<p class="verdict">' + correct + ' из ' + qs.length + ' правильно</p>' +
+      '<p class="verdict" style="color:' + (passed ? 'var(--ok)' : 'var(--bad)') + '">' + (isFinal ? (passed ? 'Зачёт' : 'Не зачёт') : 'Тест пройден') + '</p>' +
+      (isFinal ? '<p class="note">Порог зачёта — 60%. ' + (passed ? 'Результат сохранён в профиле.' : 'Попробуйте ещё раз — перечитайте лекцию.') + '</p>'
+               : '<p class="note">Правильные ответы показаны во время прохождения.</p>') +
+      '<button class="again">Пройти заново</button>';
+    d.querySelector('.again').addEventListener('click', () => startQuiz(m, kind));
+    box.innerHTML = '';
+    box.appendChild(d);
+  }
+  show('quiz');
+  ask();
+}
+
+/* ---------- игра ---------- */
+function startGame() {
+  const all = [];
+  DATA.forEach(m => m.test.concat(m.final).forEach(q => all.push(q)));
+  const qs = all.slice().sort(() => Math.random() - .5).slice(0, 10);
+  const box = document.getElementById('gameBody');
+  let i = 0, score = 0;
+  function ask() {
+    box.innerHTML = '';
+    if (i >= qs.length) return finish();
+    const q = qs[i];
+    const card = document.createElement('div');
+    card.className = 'qcard';
+    card.innerHTML = '<div class="game-hud"><span>Вопрос ' + (i+1) + ' из 10</span><span class="score">' + score + '</span></div><div class="bar"><i style="width:' + (i*10) + '%"></i></div><p class="qt">' + q.q + '</p>';
+    const opts = q.o.map((t, oi) => ({t, oi})).sort(() => Math.random() - .5);
+    opts.forEach(({t, oi}) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = t;
+      b.addEventListener('click', () => {
+        card.querySelectorAll('.opt').forEach(x => x.disabled = true);
+        if (oi === q.a) { b.classList.add('correct'); score++; box.querySelector('.score').textContent = score; }
+        else { b.classList.add('wrong'); }
+        const nb = document.createElement('button');
+        nb.className = 'next on';
+        nb.textContent = 'Далее';
+        nb.addEventListener('click', () => { i++; ask(); });
+        card.appendChild(nb);
+      });
+      card.appendChild(b);
+    });
+    box.appendChild(card);
+  }
+  function finish() {
+    if (score > state.best) { state.best = score; save(); }
+    const d = document.createElement('div');
+    d.className = 'result-card';
+    d.innerHTML = '<div class="big" style="color:var(--accent)">' + score + '/10</div>' +
+      '<p class="verdict">Ваш результат в блиц-игре</p><p class="note">Рекорд: ' + Math.max(score, state.best) + ' из 10</p>' +
+      '<button class="again">Играть заново</button>';
+    d.querySelector('.again').addEventListener('click', startGame);
+    box.innerHTML = '';
+    box.appendChild(d);
+  }
+  show('game');
+  ask();
+}
+document.getElementById('toModules').addEventListener('click', () => { renderCourse(); show('course'); });
+document.getElementById('toGame').addEventListener('click', startGame);
+
+/* ---------- профиль ---------- */
+function renderProf() {
+  document.getElementById('pName').textContent = state.user ? state.user.name : '';
+  document.getElementById('pGroup').textContent = state.user && state.user.group ? state.user.group : '—';
+  const done = DATA.filter(m => state.results[m.id] && state.results[m.id].passed).length;
+  document.getElementById('stDone').textContent = done + '/4';
+  const pcts = DATA.map(m => state.results[m.id] ? state.results[m.id].pct : null).filter(x => x !== null);
+  document.getElementById('stAvg').textContent = pcts.length ? Math.round(pcts.reduce((a,b) => a+b, 0) / pcts.length) + '%' : '—';
+  document.getElementById('stGame').textContent = state.best;
+  DATA.forEach((m, i) => {
+    const r = state.results[m.id];
+    const el = document.getElementById('rM' + (i+1));
+    if (r) { el.textContent = r.pct + '% · ' + (r.passed ? 'зачёт' : 'не зачёт'); el.style.color = r.passed ? 'var(--ok)' : 'var(--bad)'; }
+    else el.textContent = 'не пройден';
+  });
+}
+document.getElementById('btnLogout').addEventListener('click', () => {
+  state.user = null; state.results = {}; state.best = 0; save();
+  document.getElementById('appbar').style.display = 'none';
+  document.getElementById('nav').style.display = 'none';
+  document.getElementById('botFab').style.display = 'none';
+  document.getElementById('fName').value = '';
+  document.getElementById('fGroup').value = '';
+  document.getElementById('sc-reg').classList.add('on');
+});
+
+/* ---------- бот ---------- */
+const botWrap = document.getElementById('botWrap');
+document.getElementById('botFab').addEventListener('click', () => { botWrap.classList.add('on'); if (!botWrap.dataset.hi) { botMsg('Привет! Я ИИ-помощник курса. Спросите про модуль, тест или термин — например, «биофилия» или «кортизол».'); botWrap.dataset.hi = '1'; } });
+document.getElementById('botClose').addEventListener('click', () => botWrap.classList.remove('on'));
+const bmsgs = document.getElementById('bmsgs');
+function botMsg(text, who) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + (who === 'user' ? 'user' : 'bot');
+  d.textContent = text;
+  bmsgs.appendChild(d);
+  bmsgs.scrollTop = bmsgs.scrollHeight;
+}
+function botAnswer(q) {
+  const s = q.toLowerCase();
+  if (s.includes('привет') || s.includes('здравств')) return 'Привет! Спросите про модуль, тест или термин — например, «биофилия» или «кортизол».';
+  if (s.includes('биофил')) return 'Биофилия — врождённая тяга человека к живому (термин Э. О. Уилсона). Она объясняет, почему нам нравятся природные ландшафты. Подробнее — модуль 2, раздел 4.';
+  if (s.includes('кортизол') || s.includes('стресс')) return 'Кортизол — гормон стресса, конечное звено ГГН-оси: гипоталамус → гипофиз → надпочечники. Хронически высокий кортизол вредит мозгу. Подробнее — модуль 4, раздел 5.';
+  if (s.includes('каплан')) return 'Теория восстановления внимания Каплан: восстанавливающая среда обладает четырьмя свойствами — отторванность, мягкое очарование, протяжённость, совместимость. Подробнее — модуль 2, раздел 2.';
+  if (s.includes('улрих')) return 'Эксперимент Улриха 1984 года: у пациентов с видом на деревья восстановление шло быстрее. Подробнее — модуль 2, раздел 3.';
+  if (s.includes('мозг') || s.includes('лурия') || s.includes('блок')) return 'Лурия описал три блока мозга: регуляция тонуса, приём и переработка информации, программирование и контроль (лобные доли). Подробнее — модуль 4, раздел 3.';
+  if (s.includes('версаль') || s.includes('ленотр')) return 'Версаль — вершина французского регулярного стиля, автор — Андрэ Ленотр. Подробнее — модуль 1, раздел 2.';
+  if (s.includes('модуль')) return 'В курсе четыре модуля: ландшафтная архитектура, экопсихология, психология, психофизиология ЦНС. В каждом — лекция, практика и тесты. Откройте вкладку «Курс».';
+  if (s.includes('тест') || s.includes('зачёт') || s.includes('зачет')) return 'В каждом модуле тест из 5 вопросов с проверкой и итоговый тест из 6 вопросов. Для зачёта нужно набрать 60% и больше. Результат сохраняется в профиле.';
+  if (s.includes('игра')) return 'Игра — блиц из 10 случайных вопросов по всем модулям. Нажмите «Игра» на главном экране.';
+  if (s.includes('спасибо')) return 'Всегда пожалуйста! Удачи на итоговых тестах.';
+  if (s.includes('prs')) return 'PRS — Perceived Restorativeness Scale, опросник восстанавливающих свойств среды по четырём свойствам Каплана. Подробнее — модуль 2, раздел 5.';
+  if (s.includes('линч')) return 'Кевин Линч выделил пять элементов читаемости города: пути, границы, районы, узлы, ориентиры. Подробнее — модуль 3, раздел 5.';
+  if (s.includes('вср')) return 'ВСР — вариабельность сердечного ритма, показатель баланса вегетатической нервной системы. После прогулки в парке ВСР обычно растёт. Подробнее — модуль 4, раздел 4.';
+  return 'Интересный вопрос! Больше об этом — в модулях курса. Спросите про конкретный термин: «биофилия», «кортизол», «Каплан», «Линч», «ВСР» — или про модуль и тест.';
+}
+function botSend() {
+  const inp = document.getElementById('botInput');
+  const t = inp.value.trim();
+  if (!t) return;
+  botMsg(t, 'user');
+  inp.value = '';
+  setTimeout(() => botMsg(botAnswer(t)), 400);
+}
+document.getElementById('botSend').addEventListener('click', botSend);
+document.getElementById('botInput').addEventListener('keydown', e => { if (e.key === 'Enter') botSend(); });
+
+/* ---------- плавное появление ---------- */
+const io = ('IntersectionObserver' in window) ? new IntersectionObserver(es => {
+  es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('vis'); io.unobserve(x.target); } });
+}, {threshold: .08}) : null;
+function observeReveals() {
+  if (!io) { document.querySelectorAll('.reveal:not(.vis)').forEach(x => x.classList.add('vis')); return; }
+  document.querySelectorAll('.reveal:not(.vis)').forEach(x => io.observe(x));
+}
+observeReveals();
+</script>
+</body>
+</html>
